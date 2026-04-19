@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para N.</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500&family=Space+Mono:ital@0;1&display=swap');
+
+:root {
+–bg: #0f0d0b;
+–bg2: #161310;
+–card: #1c1814;
+–terracotta: #c4622d;
+–terracotta-light: #d97c4a;
+–warm: #e8c99a;
+–warm-dim: #9a856a;
+–text: #f0e8dc;
+–text-dim: #7a6e63;
+–accent: #e8855a;
+}
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+font-weight: 300;
+overflow-x: hidden;
+cursor: default;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(–bg); }
+::-webkit-scrollbar-thumb { background: var(–terracotta); border-radius: 2px; }
+
+/* ─── GRAIN OVERLAY ─── */
+body::before {
+content: ‘’;
+position: fixed;
+inset: 0;
+z-index: 100;
+pointer-events: none;
+opacity: 0.035;
+background-image: url(“data:image/svg+xml,%3Csvg viewBox=‘0 0 256 256’ xmlns=‘http://www.w3.org/2000/svg’%3E%3Cfilter id=‘noise’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.9’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘100%25’ height=‘100%25’ filter=‘url(%23noise)’/%3E%3C/svg%3E”);
+}
+
+/* ─── SECTION BASE ─── */
+section {
+min-height: 100vh;
+display: flex;
+align-items: center;
+justify-content: center;
+position: relative;
+padding: 80px 24px;
+}
+
+/* ─── HERO ─── */
+#hero {
+flex-direction: column;
+text-align: center;
+overflow: hidden;
+}
+
+.hero-bg {
+position: absolute;
+inset: 0;
+background:
+radial-gradient(ellipse 60% 50% at 50% 60%, rgba(196,98,45,0.12) 0%, transparent 70%),
+radial-gradient(ellipse 40% 40% at 20% 20%, rgba(232,133,90,0.06) 0%, transparent 60%);
+}
+
+.hero-line {
+font-family: ‘Space Mono’, monospace;
+font-size: clamp(10px, 1.5vw, 13px);
+color: var(–terracotta);
+letter-spacing: 0.35em;
+text-transform: uppercase;
+opacity: 0;
+animation: fadeUp 0.8s ease forwards 0.3s;
+margin-bottom: 32px;
+}
+
+.hero-title {
+font-family: ‘Playfair Display’, serif;
+font-size: clamp(52px, 10vw, 120px);
+line-height: 0.9;
+font-weight: 700;
+opacity: 0;
+animation: fadeUp 1s ease forwards 0.6s;
+position: relative;
+z-index: 1;
+}
+
+.hero-title em {
+font-style: italic;
+color: var(–terracotta-light);
+display: block;
+}
+
+.hero-sub {
+font-family: ‘DM Sans’, sans-serif;
+font-size: clamp(14px, 2vw, 17px);
+color: var(–warm-dim);
+margin-top: 28px;
+opacity: 0;
+animation: fadeUp 0.8s ease forwards 1.1s;
+max-width: 380px;
+line-height: 1.7;
+}
+
+.scroll-hint {
+position: absolute;
+bottom: 40px;
+left: 50%;
+transform: translateX(-50%);
+opacity: 0;
+animation: fadeUp 0.6s ease forwards 1.8s;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 8px;
+}
+
+.scroll-hint span {
+font-family: ‘Space Mono’, monospace;
+font-size: 10px;
+color: var(–text-dim);
+letter-spacing: 0.2em;
+}
+
+.scroll-line {
+width: 1px;
+height: 50px;
+background: linear-gradient(to bottom, var(–terracotta), transparent);
+animation: scrollPulse 2s ease-in-out infinite 2s;
+}
+
+/* ─── NOTICED ─── */
+#noticed {
+flex-direction: column;
+}
+
+.section-label {
+font-family: ‘Space Mono’, monospace;
+font-size: 10px;
+color: var(–terracotta);
+letter-spacing: 0.4em;
+text-transform: uppercase;
+margin-bottom: 48px;
+opacity: 0;
+transition: opacity 0.6s ease, transform 0.6s ease;
+transform: translateY(20px);
+}
+
+.noticed-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+gap: 20px;
+max-width: 860px;
+width: 100%;
+}
+
+.noticed-card {
+background: var(–card);
+border: 1px solid rgba(196,98,45,0.12);
+border-radius: 4px;
+padding: 28px 24px;
+opacity: 0;
+transform: translateY(30px);
+transition: opacity 0.7s ease, transform 0.7s ease, border-color 0.3s ease;
+position: relative;
+overflow: hidden;
+}
+
+.noticed-card::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0;
+width: 3px; height: 100%;
+background: var(–terracotta);
+transform: scaleY(0);
+transform-origin: top;
+transition: transform 0.4s ease;
+}
+
+.noticed-card:hover {
+border-color: rgba(196,98,45,0.35);
+}
+
+.noticed-card:hover::before {
+transform: scaleY(1);
+}
+
+.card-icon {
+font-size: 26px;
+margin-bottom: 14px;
+display: block;
+}
+
+.card-title {
+font-family: ‘Playfair Display’, serif;
+font-size: 18px;
+color: var(–warm);
+margin-bottom: 8px;
+}
+
+.card-text {
+font-size: 13.5px;
+color: var(–warm-dim);
+line-height: 1.75;
+}
+
+/* ─── STORY ─── */
+#story {
+flex-direction: column;
+text-align: center;
+}
+
+.story-container {
+max-width: 620px;
+width: 100%;
+}
+
+.story-quote {
+font-family: ‘Playfair Display’, serif;
+font-size: clamp(28px, 5vw, 48px);
+line-height: 1.2;
+color: var(–text);
+margin-bottom: 40px;
+opacity: 0;
+transform: translateY(25px);
+transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.story-quote em {
+font-style: italic;
+color: var(–terracotta-light);
+}
+
+.story-body {
+font-size: 15px;
+color: var(–warm-dim);
+line-height: 1.9;
+opacity: 0;
+transform: translateY(20px);
+transition: opacity 0.8s ease 0.2s, transform 0.8s ease 0.2s;
+}
+
+.story-body strong {
+color: var(–warm);
+font-weight: 500;
+}
+
+/* ─── GAME ─── */
+#game {
+flex-direction: column;
+text-align: center;
+}
+
+.game-container {
+max-width: 540px;
+width: 100%;
+}
+
+.game-question {
+font-family: ‘Playfair Display’, serif;
+font-size: clamp(20px, 3.5vw, 30px);
+margin-bottom: 16px;
+opacity: 0;
+transform: translateY(20px);
+transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.game-sub {
+font-size: 13px;
+color: var(–warm-dim);
+margin-bottom: 40px;
+font-family: ‘Space Mono’, monospace;
+opacity: 0;
+transition: opacity 0.7s ease 0.2s;
+}
+
+.game-options {
+display: flex;
+flex-direction: column;
+gap: 14px;
+opacity: 0;
+transform: translateY(15px);
+transition: opacity 0.7s ease 0.3s, transform 0.7s ease 0.3s;
+}
+
+.game-btn {
+background: transparent;
+border: 1px solid rgba(196,98,45,0.25);
+color: var(–warm);
+font-family: ‘DM Sans’, sans-serif;
+font-size: 14px;
+font-weight: 400;
+padding: 16px 24px;
+border-radius: 4px;
+cursor: pointer;
+text-align: left;
+transition: all 0.25s ease;
+position: relative;
+overflow: hidden;
+}
+
+.game-btn::after {
+content: ‘’;
+position: absolute;
+inset: 0;
+background: var(–terracotta);
+opacity: 0;
+transition: opacity 0.25s ease;
+}
+
+.game-btn:hover {
+border-color: var(–terracotta);
+color: var(–text);
+padding-left: 32px;
+}
+
+.game-btn .option-letter {
+font-family: ‘Space Mono’, monospace;
+color: var(–terracotta);
+font-size: 11px;
+margin-right: 12px;
+}
+
+.game-response {
+display: none;
+margin-top: 36px;
+padding: 24px;
+background: var(–card);
+border: 1px solid rgba(196,98,45,0.2);
+border-radius: 4px;
+font-size: 14px;
+line-height: 1.8;
+color: var(–warm-dim);
+text-align: left;
+}
+
+.game-response strong {
+color: var(–terracotta-light);
+display: block;
+font-family: ‘Playfair Display’, serif;
+font-size: 18px;
+margin-bottom: 8px;
+}
+
+.next-btn {
+display: none;
+margin-top: 20px;
+background: transparent;
+border: 1px solid var(–terracotta);
+color: var(–terracotta-light);
+font-family: ‘Space Mono’, monospace;
+font-size: 11px;
+letter-spacing: 0.2em;
+text-transform: uppercase;
+padding: 12px 28px;
+cursor: pointer;
+border-radius: 2px;
+transition: all 0.3s ease;
+}
+
+.next-btn:hover {
+background: var(–terracotta);
+color: var(–bg);
+}
+
+/* ─── FINAL ─── */
+#final {
+flex-direction: column;
+text-align: center;
+}
+
+.final-container {
+max-width: 560px;
+width: 100%;
+}
+
+.final-eyebrow {
+font-family: ‘Space Mono’, monospace;
+font-size: 10px;
+color: var(–terracotta);
+letter-spacing: 0.4em;
+text-transform: uppercase;
+margin-bottom: 32px;
+opacity: 0;
+transition: opacity 0.7s ease;
+}
+
+.final-name {
+font-family: ‘Playfair Display’, serif;
+font-size: clamp(36px, 7vw, 72px);
+font-style: italic;
+color: var(–warm);
+opacity: 0;
+transform: scale(0.95);
+transition: opacity 0.8s ease 0.2s, transform 0.8s ease 0.2s;
+line-height: 1;
+margin-bottom: 36px;
+}
+
+.final-text {
+font-size: 15px;
+color: var(–warm-dim);
+line-height: 1.9;
+opacity: 0;
+transform: translateY(15px);
+transition: opacity 0.8s ease 0.4s, transform 0.8s ease 0.4s;
+margin-bottom: 48px;
+}
+
+.final-invite {
+background: var(–card);
+border: 1px solid rgba(196,98,45,0.18);
+border-radius: 4px;
+padding: 28px;
+opacity: 0;
+transform: translateY(20px);
+transition: opacity 0.8s ease 0.6s, transform 0.8s ease 0.6s;
+}
+
+.invite-question {
+font-family: ‘Playfair Display’, serif;
+font-size: clamp(18px, 2.8vw, 24px);
+font-style: italic;
+color: var(–text);
+line-height: 1.4;
+margin-bottom: 28px;
+}
+
+.invite-buttons {
+display: flex;
+gap: 12px;
+justify-content: center;
+flex-wrap: wrap;
+}
+
+.invite-btn {
+background: transparent;
+cursor: pointer;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 13.5px;
+font-weight: 400;
+padding: 13px 26px;
+border-radius: 3px;
+transition: all 0.3s ease;
+border: 1px solid rgba(196,98,45,0.3);
+color: var(–warm);
+}
+
+.invite-btn.yes {
+background: var(–terracotta);
+border-color: var(–terracotta);
+color: var(–bg);
+font-weight: 500;
+}
+
+.invite-btn.yes:hover {
+background: var(–terracotta-light);
+transform: translateY(-2px);
+box-shadow: 0 8px 24px rgba(196,98,45,0.3);
+}
+
+.invite-btn.no:hover {
+border-color: var(–terracotta);
+color: var(–terracotta-light);
+}
+
+.invite-result {
+display: none;
+margin-top: 24px;
+font-size: 14px;
+line-height: 1.8;
+color: var(–warm-dim);
+}
+
+.invite-result.yes-result strong,
+.invite-result.no-result strong {
+display: block;
+font-family: ‘Playfair Display’, serif;
+font-size: 20px;
+font-style: italic;
+margin-bottom: 8px;
+}
+
+.invite-result.yes-result strong { color: var(–terracotta-light); }
+.invite-result.no-result strong { color: var(–warm); }
+
+/* ─── FOOTER ─── */
+footer {
+padding: 40px 24px;
+text-align: center;
+border-top: 1px solid rgba(196,98,45,0.08);
+}
+
+footer span {
+font-family: ‘Space Mono’, monospace;
+font-size: 10px;
+color: var(–text-dim);
+letter-spacing: 0.3em;
+}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp {
+from { opacity: 0; transform: translateY(24px); }
+to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scrollPulse {
+0%, 100% { opacity: 0.3; }
+50%       { opacity: 1; }
+}
+
+.revealed {
+opacity: 1 !important;
+transform: translateY(0) scale(1) !important;
+}
+
+/* ─── DIVIDER ─── */
+.divider {
+width: 40px;
+height: 1px;
+background: var(–terracotta);
+margin: 0 auto 48px;
+opacity: 0;
+transition: opacity 0.6s ease 0.2s, width 0.6s ease 0.2s;
+}
+
+.divider.revealed {
+opacity: 1 !important;
+width: 40px !important;
+}
+
+/* Stagger cards */
+.noticed-card:nth-child(2) { transition-delay: 0.1s; }
+.noticed-card:nth-child(3) { transition-delay: 0.2s; }
+.noticed-card:nth-child(4) { transition-delay: 0.3s; }
+
+/* ─── MOBILE ─── */
+@media (max-width: 640px) {
+.noticed-grid { grid-template-columns: 1fr; }
+.invite-buttons { flex-direction: column; align-items: stretch; }
+}
+</style>
+
+</head>
+<body>
+
+<!-- ───────────── HERO ───────────── -->
+
+<section id="hero">
+  <div class="hero-bg"></div>
+  <p class="hero-line">Para alguien que aparece sin avisar</p>
+  <h1 class="hero-title">
+    Hubo algo<br>
+    <em>desde el principio.</em>
+  </h1>
+  <p class="hero-sub">
+    No sé exactamente cuándo empezó,<br>
+    pero sé que fue antes de que me diera cuenta.
+  </p>
+  <div class="scroll-hint">
+    <span>sigue</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ───────────── LO QUE NOTÉ ───────────── -->
+
+<section id="noticed">
+  <p class="section-label">// lo que no pude ignorar</p>
+  <div class="noticed-grid">
+
+```
+<div class="noticed-card">
+  <span class="card-icon">🍳</span>
+  <p class="card-title">Esa relación con la cocina</p>
+  <p class="card-text">No es solo saber cocinar. Es la forma en que lo haces, como si cada cosa tuviera su lugar y su tiempo. Eso dice mucho de una persona.</p>
+</div>
+
+<div class="noticed-card">
+  <span class="card-icon">🎙️</span>
+  <p class="card-title">Tu voz</p>
+  <p class="card-text">Esto no lo digo por decir: hay voces que uno escucha y ya. Y hay voces que te quedan sonando un rato después. La tuya es de las segundas.</p>
+</div>
+
+<div class="noticed-card">
+  <span class="card-icon">💬</span>
+  <p class="card-title">"Venme ve"</p>
+  <p class="card-text">Ese detalle tan tuyo. Podría haber pasado desapercibido. No pasó. Lo recuerdo cada vez que lo escucho y me da algo de gracia, de las buenas.</p>
+</div>
+
+<div class="noticed-card">
+  <span class="card-icon">🧠</span>
+  <p class="card-title">La inteligencia, esa</p>
+  <p class="card-text">No hace ruido, pero se nota. En cómo hablas, en cómo resuelves, en cómo miras las cosas. Eso sí llama la atención sin proponérselo.</p>
+</div>
+```
+
+  </div>
+</section>
+
+<!-- ───────────── STORY ───────────── -->
+
+<section id="story">
+  <div class="story-container">
+    <p class="section-label" style="text-align:center; display:block;">// un mes, más o menos</p>
+    <div class="divider"></div>
+    <h2 class="story-quote">
+      No fue un momento.<br>
+      Fue <em>acumulándose.</em>
+    </h2>
+    <p class="story-body">
+      Primero fue curiosidad. Después fue atención. Y después ya uno no está seguro de cuándo cruzó esa línea, pero está al otro lado.<br><br>
+      Sin chat, sin mensajes, sin nada. Solo los momentos en que estás aquí. Y aun así alcanzó para que me llames la atención bastante.<br><br>
+      <strong>Eso no pasa con todo el mundo.</strong>
+    </p>
+  </div>
+</section>
+
+<!-- ───────────── MINI JUEGO ───────────── -->
+
+<section id="game">
+  <div class="game-container">
+    <p class="section-label" style="display:block; text-align:center;">// una pregunta seria</p>
+    <h3 class="game-question" id="game-q">Si tuvieras que cocinar para alguien que quieras impresionar, ¿qué harías?</h3>
+    <p class="game-sub" id="game-note">// no hay respuesta incorrecta, pero sí hay respuestas interesantes</p>
+    <div class="game-options" id="game-opts">
+      <button class="game-btn" onclick="answer('A')">
+        <span class="option-letter">A.</span> Algo sencillo pero bien hecho. La clave está en los detalles.
+      </button>
+      <button class="game-btn" onclick="answer('B')">
+        <span class="option-letter">B.</span> Mi receta favorita, esa que ya sé que queda bien.
+      </button>
+      <button class="game-btn" onclick="answer('C')">
+        <span class="option-letter">C.</span> Algo nuevo, con riesgo. Si queda mal, al menos fue entretenido.
+      </button>
+      <button class="game-btn" onclick="answer('D')">
+        <span class="option-letter">D.</span> Pregunto primero qué le gusta. La impresión empieza por escuchar.
+      </button>
+    </div>
+    <div class="game-response" id="game-resp"></div>
+    <button class="next-btn" id="next-btn" onclick="goToFinal()">seguir →</button>
+  </div>
+</section>
+
+<!-- ───────────── FINAL ───────────── -->
+
+<section id="final">
+  <div class="final-container">
+    <p class="final-eyebrow">// y entonces</p>
+    <p class="final-name">Nancy Vega.</p>
+    <p class="final-text">
+      Esta página no tiene ningún fin práctico.<br>
+      Excepto uno: que sepas que me gustaría conocerte más,<br>
+      sin prisa, sin intensidad, sin drama.<br><br>
+      Solo ver qué pasa si le damos un poco de espacio<br>
+      a lo que ya está pasando.
+    </p>
+    <div class="final-invite">
+      <p class="invite-question">
+        ¿Habrá algún momento en que te den ganas<br>de salir a tomar algo con alguien que te escucha?
+      </p>
+      <div class="invite-buttons" id="invite-btns">
+        <button class="invite-btn yes" onclick="respond('yes')">Puede ser, sí.</button>
+        <button class="invite-btn no" onclick="respond('no')">Mmm, no sé.</button>
+      </div>
+      <div class="invite-result yes-result" id="yes-result">
+        <strong>Bien.</strong>
+        Yo tampoco sé exactamente cuándo ni dónde,<br>
+        pero me alegra que exista esa posibilidad.<br>
+        Cuando quieras, aquí estoy.
+      </div>
+      <div class="invite-result no-result" id="no-result">
+        <strong>Sin presión.</strong>
+        Era solo una pregunta honesta.<br>
+        Y las preguntas honestas merecen respuestas honestas, también.<br>
+        No cambia nada de lo que está aquí escrito.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── FOOTER ───────────── -->
+
+<footer>
+  <span>hecho con intención · no con plantilla</span>
+</footer>
+
+<script>
+  /* ── INTERSECTION OBSERVER ── */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      el.classList.add('revealed');
+      observer.unobserve(el);
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll(
+    '.section-label, .noticed-card, .divider, .story-quote, .story-body, ' +
+    '.game-question, .game-sub, .game-options, ' +
+    '.final-eyebrow, .final-name, .final-text, .final-invite'
+  ).forEach(el => observer.observe(el));
+
+  /* ── GAME LOGIC ── */
+  const responses = {
+    A: {
+      title: "Eso habla de paciencia.",
+      body: "Los detalles delatan a la gente. Quien los cuida en la cocina probablemente los cuida en todo. Me parece que eso no es poca cosa."
+    },
+    B: {
+      title: "La confianza tiene algo.",
+      body: "Cuando uno lleva algo propio a la mesa, hay algo genuino en eso. No estás intentando ser otra cosa. Y eso, curiosamente, es lo que más impresiona."
+    },
+    C: {
+      title: "Me cae bien esa actitud.",
+      body: "Arriesgar con buen ánimo ya es la mitad del resultado. Si queda mal y te ríes, igual ganaste algo. No todo tiene que salir perfecto para que valga."
+    },
+    D: {
+      title: "Esa es la respuesta más inteligente.",
+      body: "Escuchar primero. No asumir. No impresionar por impresionar. Eso es consideración de verdad, no de manual."
+    }
+  };
+
+  function answer(key) {
+    const r = responses[key];
+    const resp = document.getElementById('game-resp');
+    resp.innerHTML = `<strong>${r.title}</strong>${r.body}`;
+    resp.style.display = 'block';
+    document.getElementById('game-opts').style.opacity = '0.3';
+    document.getElementById('game-opts').style.pointerEvents = 'none';
+    document.getElementById('next-btn').style.display = 'inline-block';
+
+    setTimeout(() => {
+      resp.style.opacity = '0';
+      resp.style.transition = 'opacity 0.5s ease';
+      resp.style.opacity = '1';
+    }, 10);
+  }
+
+  function goToFinal() {
+    document.getElementById('final').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  /* ── INVITE LOGIC ── */
+  function respond(choice) {
+    document.getElementById('invite-btns').style.display = 'none';
+    const yesEl = document.getElementById('yes-result');
+    const noEl  = document.getElementById('no-result');
+
+    if (choice === 'yes') {
+      yesEl.style.display = 'block';
+      yesEl.style.animation = 'fadeUp 0.7s ease forwards';
+    } else {
+      noEl.style.display = 'block';
+      noEl.style.animation = 'fadeUp 0.7s ease forwards';
+    }
+  }
+</script>
+
+</body>
+</html>
